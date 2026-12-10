@@ -11,7 +11,7 @@ function amount(raw, decimals) {
   const s = formatUnits(BigInt(raw), decimals)
   const [whole, frac = ''] = s.split('.')
   const trimmed = frac.slice(0, 8).replace(/0+$/, '')
-  const out = Number(whole).toLocaleString('en-US') + (trimmed ? '.' + trimmed : '')
+  const out = BigInt(whole).toLocaleString('en-US') + (trimmed ? '.' + trimmed : '')
   return out === '0' && BigInt(raw) > 0n ? '< 0.00000001' : out
 }
 
