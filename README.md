@@ -128,6 +128,10 @@ node out/main/index.js --abi 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 1 --refr
 
 # Print the data directory (e.g. for tools that watch the address book files)
 node out/main/index.js --data-dir
+
+# Use another data directory for one run: with any command, or alone to open
+# the app on it. The directory must already exist.
+node out/main/index.js --list-books --data-dir /path/to/data
 ```
 
 ## Data Storage

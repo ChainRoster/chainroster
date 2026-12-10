@@ -1,5 +1,7 @@
 import { app } from 'electron'
-import { loadAddresses, loadChains, getDataDir, bookExists, listBooks } from './data-store'
+import fs from 'fs'
+import path from 'path'
+import { loadAddresses, loadChains, getDataDir, bookExists, listBooks, resetDataDirCache } from './data-store'
 import { getDefaultDataDir } from './constants'
 import { scanAddress } from './chain-scanner'
 import { readAbiText } from './contract-store'
@@ -15,6 +17,17 @@ function extractBook(args) {
   }
   const rest = args.slice(0, idx).concat(args.slice(idx + 2))
   return { args: rest, book: name }
+}
+
+// Pull "--data-dir <path>" out of the argument list. With a path it selects
+// the data directory for this run; bare "--data-dir" is left in place and
+// prints the directory in use. A following argument that starts with "-" is
+// another option, not a path.
+function extractDataDir(args) {
+  const idx = args.indexOf('--data-dir')
+  const value = idx === -1 ? undefined : args[idx + 1]
+  if (value === undefined || value.startsWith('-')) return { args, dataDir: null }
+  return { args: args.slice(0, idx).concat(args.slice(idx + 2)), dataDir: path.resolve(value) }
 }
 
 // Write a string to stdout, resolving once it has been fully flushed.
@@ -37,7 +50,22 @@ function printJson(value) {
 export function handleCli(argv) {
   const rawArgs = argv.slice(app.isPackaged ? 1 : 2)
 
-  const { args, book, error: bookError } = extractBook(rawArgs)
+  const { args: argsAfterDir, dataDir } = extractDataDir(rawArgs)
+  if (dataDir !== null) {
+    // Refuse a missing folder instead of creating it: a mistyped path would
+    // otherwise look like an empty address book.
+    if (!fs.existsSync(dataDir) || !fs.statSync(dataDir).isDirectory()) {
+      console.error(`Data directory not found: ${dataDir}`)
+      process.exitCode = 1
+      return true
+    }
+    // Same effect as the environment variable, for this process only (and the
+    // window, when no command follows).
+    process.env.EVMADDRESSBOOK_DATADIR = dataDir
+    resetDataDirCache()
+  }
+
+  const { args, book, error: bookError } = extractBook(argsAfterDir)
   if (bookError) {
     console.error(bookError)
     process.exitCode = 1
@@ -226,6 +254,9 @@ Options:
   --abi <address> <chainId> --refresh
                               Re-fetch the verified ABI from the explorer first
   --data-dir                  Print the data directory path and exit
+  --data-dir <path>           Use <path> as the data directory for this run:
+                              combine with any command, or give it alone to
+                              open the app on that directory
   --addresses                 Print all addresses as JSON and exit
   --addresses --tag <tag>     Print only addresses carrying the given tag
   --chains                    Print all chains as JSON and exit
