@@ -105,18 +105,18 @@
   },
   "license": "ISC",
   "dependencies": {
-    "@vitejs/plugin-react": "^5.1.4",
-    "electron-updater": "^6.8.10",
-    "electron-vite": "^5.0.0",
-    "ethers": "^6.16.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "vite": "^7.3.1"
+    "electron-updater": "^6.8.11",
+    "ethers": "^6.17.0"
   },
   "devDependencies": {
-    "electron": "^44.4.2",
-    "electron-builder": "^26.17.0",
-    "sharp": "^0.35.4",
-    "vitest": "^4.1.10"
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^5.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
   }
 }
