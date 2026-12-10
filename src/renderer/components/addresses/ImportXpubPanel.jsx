@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react'
-import { Button, Field, Input, Select, Spinner } from 'evm-ui'
+import { Button, Field, Input, Select, Spinner } from '../../evm-ui'
 import {
   validateXpub, deriveAddresses, suggestedKind,
   ADDRESS_KINDS, UNSUPPORTED_FAMILIES

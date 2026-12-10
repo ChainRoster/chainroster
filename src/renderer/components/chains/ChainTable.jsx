@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Button } from 'evm-ui'
+import { Button } from '../../evm-ui'
 import useSortFilter from '../../hooks/useSortFilter'
 import ChainIcon from '../ChainIcon'
 

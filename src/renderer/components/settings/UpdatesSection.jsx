@@ -1,5 +1,5 @@
 import React from 'react'
-import { Button } from 'evm-ui'
+import { Button } from '../../evm-ui'
 import useUpdates from '../../hooks/useUpdates'
 
 const OPTIONS = [

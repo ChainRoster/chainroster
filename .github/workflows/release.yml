@@ -13,7 +13,7 @@ name: release
 # secrets, and that environment requires the maintainer's approval before any
 # job can see them. Windows is NOT signed here: the Certum key lives in
 # SimplySign's cloud HSM behind a phone OTP, so the maintainer builds and signs
-# it locally (`npm run dist:win:signed`) and attaches it to the draft. The
+# it locally (`pnpm dist:win:signed`) and attaches it to the draft. The
 # Windows job below is an unsigned build check only; its files never reach the
 # Release. See docs/releasing.md for the runbook.
 
@@ -41,55 +41,36 @@ jobs:
             platform: mac
             artifact: installers-mac
             artifacts: |
-              chainroster/release/*.dmg
-              chainroster/release/*.zip
-              chainroster/release/latest-mac.yml
-              chainroster/release/*.blockmap
+              release/*.dmg
+              release/*.zip
+              release/latest-mac.yml
+              release/*.blockmap
           - os: windows-latest
             platform: win
             artifact: unsigned-check-win # not attached to the Release
-            artifacts: 'chainroster/release/*.exe'
+            artifacts: 'release/*.exe'
           - os: ubuntu-latest
             platform: linux
             artifact: installers-linux
             artifacts: |
-              chainroster/release/*.AppImage
-              chainroster/release/*.deb
-              chainroster/release/latest-linux.yml
+              release/*.AppImage
+              release/*.deb
+              release/latest-linux.yml
     runs-on: ${{ matrix.os }}
     steps:
-      # chainroster depends on evm-ui via file:../evm-ui, so both repos are
-      # checked out as siblings and evm-ui is built first (its dist/ is not
-      # committed).
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          path: chainroster
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          repository: gearcat0/evm-ui
-          path: evm-ui
 
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      # Installs the pnpm version pinned in package.json, then Node, then
+      # runs `pnpm install` against the committed lockfile.
+      - name: Install pnpm, Node.js and dependencies
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
         with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: |
-            chainroster/package-lock.json
-            evm-ui/package-lock.json
-
-      - name: Build evm-ui
-        working-directory: evm-ui
-        run: |
-          npm ci
-          npm run build
-
-      - name: Install dependencies
-        working-directory: chainroster
-        run: npm ci
+          runtime: node@24
+          cache: true
+          require-lockfile: true
 
       - name: Build app
-        working-directory: chainroster
-        run: npm run build
+        run: pnpm run build
 
       # APPLE_API_KEY is a PATH to the App Store Connect key, not its contents.
       - name: Apple credentials (macOS)
@@ -107,8 +88,7 @@ jobs:
 
       - name: Package installers (macOS, signed + notarized)
         if: matrix.platform == 'mac'
-        working-directory: chainroster
-        run: npx electron-builder --mac --publish never
+        run: pnpm exec electron-builder --mac --publish never
         env:
           CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
@@ -118,8 +98,7 @@ jobs:
 
       - name: Package installers (${{ matrix.platform }}, unsigned)
         if: matrix.platform != 'mac'
-        working-directory: chainroster
-        run: npx electron-builder --${{ matrix.platform }} --publish never
+        run: pnpm exec electron-builder --${{ matrix.platform }} --publish never
         env:
           # No certificate here: don't let electron-builder go looking for one.
           CSC_IDENTITY_AUTO_DISCOVERY: false

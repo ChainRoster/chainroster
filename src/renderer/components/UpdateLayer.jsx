@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Button, Spinner } from 'evm-ui'
+import { Button, Spinner } from '../evm-ui'
 import useUpdates from '../hooks/useUpdates'
 
 function UpdateCard({ title, children, actions, onClose, error }) {

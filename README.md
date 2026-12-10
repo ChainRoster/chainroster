@@ -44,27 +44,31 @@ A desktop application for managing crypto addresses and monitoring their on-chai
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 24 and [pnpm](https://pnpm.io) (the pnpm version is pinned in `package.json`)
 - Optional: an Etherscan API key (free at [etherscan.io](https://etherscan.io/apis)) for higher EVM scan rate limits — the app works keyless via provider fallback
 
 ### Install & Run
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
+
+Dependencies follow a supply-chain policy set in `pnpm-workspace.yaml`: no
+package version published less than 7 days ago is installed (direct or
+transitive), and no dependency may run an install script.
 
 ### Tests
 
 ```bash
-npm test
+pnpm test
 ```
 
 ### Build
 
 ```bash
-npm run build     # compile only
-npm run preview   # preview the compiled app
+pnpm run build     # compile only
+pnpm run preview   # preview the compiled app
 ```
 
 ### Release Packaging
@@ -72,9 +76,9 @@ npm run preview   # preview the compiled app
 Build distributable packages with [electron-builder](https://www.electron.build/):
 
 ```bash
-npm run dist:linux   # AppImage + deb
-npm run dist:mac     # dmg + zip
-npm run dist:win     # NSIS installer + portable exe
+pnpm run dist:linux   # AppImage + deb
+pnpm run dist:mac     # dmg + zip
+pnpm run dist:win     # NSIS installer + portable exe
 ```
 
 Output goes to `release/`. Each platform should be built on its native OS.
@@ -86,7 +90,7 @@ Signed releases (macOS notarized in CI, Windows signed with Certum) are describe
 The Etherscan API key can be set in the Settings tab or via environment variable:
 
 ```bash
-ETHERSCAN_API_KEY=your_key npm run dev
+ETHERSCAN_API_KEY=your_key pnpm run dev
 ```
 
 Other environment variables:
@@ -105,7 +109,7 @@ Packaged installs provide the CLI as `chainroster` (the Linux .deb also installs
 
 ```bash
 # List saved addresses
-npm run build && node out/main/index.js --addresses
+pnpm run build && node out/main/index.js --addresses
 
 # List chains
 node out/main/index.js --chains

@@ -4,7 +4,7 @@
 //      app). The certificate then appears in the Windows certificate store for
 //      about two hours.
 //   2. $env:CHAINROSTER_WIN_CERT_SHA1 = '<the certificate thumbprint>'
-//   3. npm run dist:win:signed
+//   3. pnpm dist:win:signed
 //
 // Signing happens INSIDE electron-builder, so latest.yml's sha512 describes the
 // signed installer. Signing a finished build afterwards would change its hash
@@ -34,13 +34,6 @@ if (!publisher) {
   fail('Set build.win.signtoolOptions.publisherName in package.json to the certificate subject CN.')
 }
 
-// The renderer bundles evm-ui from the sibling checkout (file:../evm-ui).
-if (!existsSync('../evm-ui/dist')) {
-  fail('../evm-ui/dist is missing. Clone evm-ui next to this repo and build it:\n' +
-       '  git clone https://github.com/gearcat0/evm-ui.git ..\\evm-ui\n' +
-       '  cd ..\\evm-ui; npm ci; npm run build; cd ..\\chainroster')
-}
-
 const run = (command) => {
   const r = spawnSync(command, { stdio: 'inherit', shell: true })
   if (r.status !== 0) fail(`${command} failed`)
@@ -54,8 +47,8 @@ if (existsSync('release')) {
   }
 }
 
-run('npx electron-vite build')
-run(`npx electron-builder --win --publish never -c.win.signtoolOptions.certificateSha1=${thumb}`)
+run('pnpm exec electron-vite build')
+run(`pnpm exec electron-builder --win --publish never -c.win.signtoolOptions.certificateSha1=${thumb}`)
 
 const installer = `ChainRoster-${pkg.version}-win-x64.exe`
 const portable = `ChainRoster-${pkg.version}-portable-x64.exe`
