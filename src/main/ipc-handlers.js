@@ -9,6 +9,9 @@ import { providers, fetchChainlist, getFamilyProvider } from './providers/provid
 import { scanAddress } from './chain-scanner'
 import { fetchAndStoreIcons, getIconPath } from './icon-fetcher'
 import { anytypeClient } from './anytype-client'
+import { loadTokens, saveTokens, resetTokens } from './token-store'
+import { checkBitcoinBalances, checkEvmBalances, lookupToken } from './balance-check'
+import { parseSeedVaultWatchOnly } from '../shared/seedvault-import'
 import { syncBook, listSpaceCollections, importBook, withBookLock, deleteBookEverywhere } from './anytype-sync'
 
 async function fetchRpcsJson() {
@@ -349,6 +352,40 @@ export function registerIpcHandlers() {
     })
     if (result.canceled) return null
     return result.filePaths[0]
+  })
+
+  // ---- xpub balance check -------------------------------------------------
+  ipcMain.handle(IPC.BALANCES_BITCOIN, (_event, addresses) => checkBitcoinBalances(addresses))
+
+  ipcMain.handle(IPC.BALANCES_EVM, (_event, { chainId, addresses } = {}) => {
+    return checkEvmBalances(chainId, addresses, loadTokens())
+  })
+
+  ipcMain.handle(IPC.TOKENS_LIST, () => loadTokens())
+  ipcMain.handle(IPC.TOKENS_SAVE, (_event, tokens) => saveTokens(tokens))
+  ipcMain.handle(IPC.TOKENS_RESET, () => resetTokens())
+  ipcMain.handle(IPC.TOKENS_LOOKUP, (_event, { chainId, address } = {}) => lookupToken(chainId, address))
+
+  // Opens a Seed Vault watch-only export and returns its accounts. The file is
+  // read once and not remembered; nothing from it is written to disk.
+  ipcMain.handle(IPC.SEEDVAULT_OPEN, async () => {
+    const result = await dialog.showOpenDialog({
+      title: 'Open Seed Vault watch-only export',
+      properties: ['openFile'],
+      filters: [{ name: 'Seed Vault watch-only export', extensions: ['json'] }, { name: 'All files', extensions: ['*'] }]
+    })
+    if (result.canceled || !result.filePaths[0]) return null
+    const file = result.filePaths[0]
+    try {
+      if (fs.statSync(file).size > 2 * 1024 * 1024) throw new Error('File is too large to be a Seed Vault export.')
+      const raw = fs.readFileSync(file, 'utf-8')
+      if (raw.startsWith('# WATCH-ONLY EXPORT') || raw.startsWith('U2FsdGVkX1')) {
+        throw new Error('This export is encrypted. Decrypt it first (the command is in the file\'s header), then open the .json.')
+      }
+      return { fileName: path.basename(file), ...parseSeedVaultWatchOnly(raw) }
+    } catch (err) {
+      return { fileName: path.basename(file), error: err.message }
+    }
   })
 
   debug('IPC handlers registered')

@@ -63,6 +63,16 @@ contextBridge.exposeInMainWorld('api', {
     return () => ipcRenderer.removeListener('update:show', handler)
   },
 
+  // xpub balance check. Only derived ADDRESSES cross this bridge; the
+  // extended key itself stays in the window.
+  checkBitcoinBalances: (addresses) => ipcRenderer.invoke('balances:bitcoin', addresses),
+  checkEvmBalances: (data) => ipcRenderer.invoke('balances:evm', data),
+  listTokens: () => ipcRenderer.invoke('tokens:list'),
+  saveTokens: (tokens) => ipcRenderer.invoke('tokens:save', tokens),
+  resetTokens: () => ipcRenderer.invoke('tokens:reset'),
+  lookupToken: (data) => ipcRenderer.invoke('tokens:lookup', data),
+  openSeedVaultExport: () => ipcRenderer.invoke('seedvault:open'),
+
   // Dialog
   openDirectoryDialog: () => ipcRenderer.invoke('dialog:openDirectory'),
 

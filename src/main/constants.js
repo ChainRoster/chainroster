@@ -40,7 +40,14 @@ export const IPC = {
   UPDATE_INSTALL: 'update:install',
   UPDATE_OPEN_RELEASE: 'update:openRelease',
   UPDATE_STATE: 'update:state',
-  UPDATE_SHOW: 'update:show'
+  UPDATE_SHOW: 'update:show',
+  BALANCES_BITCOIN: 'balances:bitcoin',
+  BALANCES_EVM: 'balances:evm',
+  TOKENS_LIST: 'tokens:list',
+  TOKENS_SAVE: 'tokens:save',
+  TOKENS_RESET: 'tokens:reset',
+  TOKENS_LOOKUP: 'tokens:lookup',
+  SEEDVAULT_OPEN: 'seedvault:open'
 }
 
 export const RELEASES_URL = 'https://github.com/ChainRoster/chainroster/releases'

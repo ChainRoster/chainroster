@@ -166,6 +166,15 @@ export function saveChains(chains) {
   saveJson('chains.json', chains)
 }
 
+// User-edited token list for the xpub balance check; null until first saved.
+export function loadTokensFile() {
+  return loadJson('tokens.json', null)
+}
+
+export function saveTokensFile(tokens) {
+  saveJson('tokens.json', tokens)
+}
+
 export function loadSettings() {
   return loadJson('settings.json', {})
 }

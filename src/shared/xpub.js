@@ -34,6 +34,7 @@ export const ADDRESS_KINDS = [
   { key: 'btc-segwit', label: 'Bitcoin — Native SegWit (bc1q)', family: 'bitcoin', purpose: "m/84'/0'/0'", suggestedFor: 'zpub' },
   { key: 'btc-nested', label: 'Bitcoin — Nested SegWit (3…)', family: 'bitcoin', purpose: "m/49'/0'/0'", suggestedFor: 'ypub' },
   { key: 'btc-legacy', label: 'Bitcoin — Legacy (1…)', family: 'bitcoin', purpose: "m/44'/0'/0'" },
+  { key: 'btc-taproot', label: 'Bitcoin — Taproot (bc1p)', family: 'bitcoin', purpose: "m/86'/0'/0'" },
   { key: 'dogecoin', label: 'Dogecoin', family: 'dogecoin', purpose: "m/44'/3'/0'" },
   { key: 'zcash', label: 'Zcash — transparent (t1…)', family: 'zcash', purpose: "m/44'/133'/0'" },
   { key: 'tron', label: 'Tron', family: 'tron', purpose: "m/44'/195'/0'" },
@@ -121,10 +122,12 @@ function toWords(bytes) {
   return out
 }
 
-// Encodes a witness-v0 program as a bech32 address (BIP-173).
+// Encodes a witness program as a segwit address: bech32 (BIP-173) for witness
+// v0, bech32m (BIP-350) for v1 and later.
 function bech32Encode(hrp, witnessVersion, program) {
   const data = [witnessVersion, ...toWords(program)]
-  const chk = bech32Polymod(bech32HrpExpand(hrp).concat(data, [0, 0, 0, 0, 0, 0])) ^ 1
+  const constant = witnessVersion === 0 ? 1 : 0x2bc830a3
+  const chk = bech32Polymod(bech32HrpExpand(hrp).concat(data, [0, 0, 0, 0, 0, 0])) ^ constant
   const checksum = []
   for (let i = 0; i < 6; i++) checksum.push((chk >>> (5 * (5 - i))) & 31)
   return hrp + '1' + [...data, ...checksum].map(w => BECH32_CHARSET[w]).join('')
@@ -132,6 +135,20 @@ function bech32Encode(hrp, witnessVersion, program) {
 
 function hash160(hexNoPrefix) {
   return ripemd160(sha256('0x' + hexNoPrefix)).slice(2)
+}
+
+// BIP-341 key-path-only output key for an internal public key (BIP-86: no
+// script tree): Q = lift_x(P) + H_TapTweak(x(P))·G. Returns Q's x coordinate.
+// The tweak is a hash of PUBLIC data; no private key is involved.
+function taprootOutputKey(compressedHex) {
+  const x = compressedHex.slice(2)
+  const tag = sha256('0x' + bytesToHex(new TextEncoder().encode('TapTweak'))).slice(2)
+  const tweak = sha256('0x' + tag + tag + x)
+  // computePublicKey(tweak) is tweak·G; it throws for the (unreachable in
+  // practice) tweak >= curve order, which BIP-341 also treats as a failure.
+  const tweakPoint = SigningKey.computePublicKey(tweak, true)
+  const q = SigningKey.addPoints('0x02' + x, tweakPoint, true)
+  return q.slice(4)
 }
 
 // Swap an extended key's version bytes so ethers (which only accepts the xpub
@@ -218,6 +235,8 @@ function addressFor(kind, child) {
     }
     case 'btc-legacy':
       return base58check('00' + h160)
+    case 'btc-taproot':
+      return bech32Encode('bc', 1, hexToBytes(taprootOutputKey(compressed)))
     case 'dogecoin':
       return base58check('1e' + h160)
     case 'zcash':

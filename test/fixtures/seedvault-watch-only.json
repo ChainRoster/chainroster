@@ -1,0 +1,61 @@
+{
+  "warning": "WATCH-ONLY EXPORT -- NOT A BACKUP. This file holds PUBLIC keys and addresses only. It CANNOT restore a wallet and CANNOT spend funds. It contains NO seed phrases, NO passphrases and NO private keys. Your backup is the encrypted file made with \"Encrypt & export\" in Seed Vault (seeds.md.enc). If this is the only file you saved, your seeds are NOT saved. Privacy: anyone holding this file can see every address and balance of these wallets, but cannot move anything.",
+  "format": "seedvault-watch-only",
+  "version": 1,
+  "generated": "2026-12-10",
+  "wallets": [
+    {
+      "label": "Test vector wallet",
+      "source": "seed",
+      "accounts": [
+        {
+          "chain": "btc-segwit",
+          "name": "Bitcoin -- Native SegWit (BIP84)",
+          "path": "m/84'/0'/0'",
+          "key": "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs"
+        },
+        {
+          "chain": "eth",
+          "name": "Ethereum (BIP44)",
+          "path": "m/44'/60'/0'",
+          "key": "xpub6DCoCpSuQZB2jawqnGMEPS63ePKWkwWPH4TU45Q7LPXWuNd8TMtVxRrgjtEshuqpK3mdhaWHPFsBngh5GFZaM6si3yZdUsT8ddYM3PwnATt"
+        },
+        {
+          "chain": "tron",
+          "name": "Tron (BIP44)",
+          "path": "m/44'/195'/0'",
+          "key": "xpub6D1AabNHCupeiLM65ZR9UStMhJ1vCpyV4XbZdyhMZBiJXALQtmn9p42VTQckoHVn8WNqS7dqnJokZHAHcHGoaQgmv8D45oNUKx6DZMNZBCd"
+        },
+        {
+          "chain": "sol",
+          "name": "Solana (BIP44 / ed25519)",
+          "addresses": [
+            {
+              "path": "m/44'/501'/0'/0'",
+              "address": "HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Pasted key",
+      "source": "xpub",
+      "accounts": [
+        {
+          "chain": "btc-legacy",
+          "name": "Bitcoin -- Legacy (BIP44)",
+          "path": null,
+          "key": "xpub6BosfCnifzxcFwrSzQiqu2DBVTshkCXacvNsWGYJVVhhawA7d4R5WSWGFNbi8Aw6ZRc1brxMyWMzG3DSSSSoekkudhUd9yLb6qx39T9nMdj"
+        }
+      ]
+    }
+  ],
+  "omitted": [
+    {
+      "label": "2FA codes",
+      "reason": "text-only section"
+    }
+  ]
+}
+
