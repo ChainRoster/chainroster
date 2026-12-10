@@ -9,39 +9,19 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      # The app depends on the sibling repo evm-ui via "file:../evm-ui",
-      # so both are checked out side by side.
       - uses: actions/checkout@v5
+
+      # Installs the pnpm version pinned in package.json, then Node, then
+      # runs `pnpm install` against the committed lockfile.
+      - name: Install pnpm, Node.js and dependencies
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
         with:
-          path: chainroster
-
-      - uses: actions/checkout@v5
-        with:
-          repository: gearcat0/evm-ui
-          path: evm-ui
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: |
-            chainroster/package-lock.json
-            evm-ui/package-lock.json
-
-      - name: Build evm-ui
-        working-directory: evm-ui
-        run: |
-          npm ci
-          npm run build
-
-      - name: Install dependencies
-        working-directory: chainroster
-        run: npm ci
+          runtime: node@24
+          cache: true
+          require-lockfile: true
 
       - name: Run tests
-        working-directory: chainroster
-        run: npm test
+        run: pnpm test
 
       - name: Build
-        working-directory: chainroster
-        run: npm run build
+        run: pnpm run build

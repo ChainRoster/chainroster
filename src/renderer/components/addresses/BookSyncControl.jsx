@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Button, Select } from 'evm-ui'
+import { Button, Select } from '../../evm-ui'
 import useSettings from '../../hooks/useSettings'
 
 // Per-book Anytype sync target. The mapping lives in settings under

@@ -49,7 +49,7 @@ sha512, and signing it afterwards would change that hash.
 
 On the signing machine (a Windows VM is fine; use it for nothing else), install:
 
-- Git, Node 24 (its bundled npm is enough)
+- Git, Node 24 and pnpm
 - the GitHub CLI (`gh auth login`)
 - SimplySign Desktop
 
@@ -59,7 +59,7 @@ installs updates signed by it.
 
 ## Cutting a release
 
-1. Bump `version` in `package.json` and `package-lock.json` (plain `x.y.z`; a
+1. Bump `version` in `package.json` (plain `x.y.z`; a
    prerelease suffix like `-beta.1` is not offered to updaters, which skip
    prereleases), merge, then:
    ```sh
@@ -69,18 +69,17 @@ installs updates signed by it.
    macOS (arm64 and x64; notarization can take a long time), builds Linux, and drafts
    a Release with the installers. Its Windows build is an unsigned check and is not
    attached.
-3. On the Windows signing machine, in fresh clones at the tag:
+3. On the Windows signing machine, in a fresh clone at the tag:
    ```powershell
    git clone --branch vX.Y.Z https://github.com/ChainRoster/chainroster.git
-   git clone https://github.com/gearcat0/evm-ui.git
-   cd evm-ui; npm ci; npm run build; cd ..\chainroster
-   npm ci
+   cd chainroster
+   pnpm install --frozen-lockfile
    ```
    Log in to SimplySign Desktop, then:
    ```powershell
    # Find the thumbprint: Get-ChildItem Cert:\CurrentUser\My | Format-List Subject, Thumbprint
    $env:CHAINROSTER_WIN_CERT_SHA1 = '<thumbprint>'
-   npm run dist:win:signed
+   pnpm dist:win:signed
    ```
    It refuses to build without a publisher name and thumbprint, verifies the
    signature, signer and timestamp of both the installer and the portable exe, and
@@ -124,8 +123,8 @@ What the updater reads, and what that means for releasing:
 
 To try the flow without publishing anything, point an unpackaged run at a local
 feed: serve a directory containing a `latest-linux.yml` (or `latest-mac.yml`) for a
-higher version, then `CHAINROSTER_UPDATE_FEED=http://127.0.0.1:8765 npx electron .`
-after `npm run build`, and use Check for Updates…. On Linux also set
+higher version, then `CHAINROSTER_UPDATE_FEED=http://127.0.0.1:8765 pnpm exec electron .`
+after `pnpm run build`, and use Check for Updates…. On Linux also set
 `APPIMAGE` to any path, or the updater treats the run as a non-updatable install.
 The variable is ignored by packaged builds.
 

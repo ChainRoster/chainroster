@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Button, Select, Input } from 'evm-ui'
+import { Button, Select, Input } from '../../evm-ui'
 
 // Inline (non-modal) panel for creating a local address book from an existing
 // Anytype collection: pick a space → pick a collection → name the book → import.

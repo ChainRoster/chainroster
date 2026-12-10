@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react'
-import { Button, EmptyState } from 'evm-ui'
+import { Button, EmptyState } from '../../evm-ui'
 import useChains from '../../hooks/useChains'
 import ChainTable from './ChainTable'
 

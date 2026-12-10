@@ -11,6 +11,7 @@
     "url": "https://github.com/ChainRoster/chainroster/issues"
   },
   "main": "./out/main/index.js",
+  "packageManager": "pnpm@12.25.1",
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
@@ -108,7 +109,6 @@
     "electron-updater": "^6.8.10",
     "electron-vite": "^5.0.0",
     "ethers": "^6.16.0",
-    "evm-ui": "file:../evm-ui",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "vite": "^7.3.1"
@@ -118,10 +118,5 @@
     "electron-builder": "^26.17.0",
     "sharp": "^0.35.4",
     "vitest": "^4.1.10"
-  },
-  "allowScripts": {
-    "esbuild@0.25.12": true,
-    "esbuild@0.28.2": true,
-    "electron-winstaller": false
   }
 }

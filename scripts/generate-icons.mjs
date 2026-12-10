@@ -3,7 +3,7 @@
 // Run after changing the logo:  node scripts/generate-icons.mjs
 //
 // Needs `sharp` for SVG rasterization. It ships as a transitive dependency of
-// electron-builder; if that ever changes, `npm i -D sharp` first.
+// electron-builder; if that ever changes, `pnpm add -D sharp` first.
 
 import fs from 'node:fs'
 import path from 'node:path'

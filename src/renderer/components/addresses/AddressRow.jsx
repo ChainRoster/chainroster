@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Button, Spinner } from 'evm-ui'
+import { Button, Spinner } from '../../evm-ui'
 import ChainBadges from './ChainBadges'
 import AddressForm from './AddressForm'
 

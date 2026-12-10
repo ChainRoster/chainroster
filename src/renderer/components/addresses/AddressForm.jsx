@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Field, Input, Button } from 'evm-ui'
+import { Field, Input, Button } from '../../evm-ui'
 import { detectFamily, SUPPORTED_FAMILIES_LABEL } from '../../../shared/address-validator'
 
 const FAMILY_LABELS = {

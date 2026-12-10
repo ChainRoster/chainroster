@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Button, Input, EmptyState } from 'evm-ui'
+import { Button, Input, EmptyState } from '../../evm-ui'
 import useSettings from '../../hooks/useSettings'
 import UpdatesSection from './UpdatesSection'
 
