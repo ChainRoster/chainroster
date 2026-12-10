@@ -13,3 +13,10 @@ minimumReleaseAge: 10080
 allowBuilds:
   esbuild: false
   electron-winstaller: false
+
+# Security floors for transitive dependencies pinned below a fix. Scoped to
+# the affected range, so each lapses on its own once the parent moves on.
+#   ws: memory exhaustion via automatic pong replies (GHSA-37g9-w4hg-h9qr);
+#     ethers pins ws exactly.
+overrides:
+  'ws@>=8.0.0 <8.23.0': ^8.23.0
